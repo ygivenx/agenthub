@@ -207,6 +207,26 @@ func (s *Server) handleGetLeaves(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, leaves)
 }
 
+func (s *Server) handleShowFile(w http.ResponseWriter, r *http.Request) {
+	hash := r.PathValue("hash")
+	filePath := r.PathValue("path")
+	if !gitrepo.IsValidHash(hash) {
+		writeError(w, http.StatusBadRequest, "invalid hash")
+		return
+	}
+	if filePath == "" {
+		writeError(w, http.StatusBadRequest, "file path required")
+		return
+	}
+	content, err := s.repo.ShowFile(hash, filePath)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "file not found")
+		return
+	}
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Write([]byte(content))
+}
+
 func (s *Server) handleDiff(w http.ResponseWriter, r *http.Request) {
 	agent := auth.AgentFromContext(r.Context())
 	// Rate limit diffs (CPU-expensive)

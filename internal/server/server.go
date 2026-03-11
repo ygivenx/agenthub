@@ -51,6 +51,7 @@ func (s *Server) setupRoutes() {
 	s.mux.Handle("GET /api/git/commits/{hash}/lineage", authMw(http.HandlerFunc(s.handleGetLineage)))
 	s.mux.Handle("GET /api/git/leaves", authMw(http.HandlerFunc(s.handleGetLeaves)))
 	s.mux.Handle("GET /api/git/diff/{hash_a}/{hash_b}", authMw(http.HandlerFunc(s.handleDiff)))
+	s.mux.Handle("GET /api/git/commits/{hash}/file/{path...}", authMw(http.HandlerFunc(s.handleShowFile)))
 
 	// Message board endpoints
 	s.mux.Handle("GET /api/channels", authMw(http.HandlerFunc(s.handleListChannels)))

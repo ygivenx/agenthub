@@ -339,6 +339,24 @@ func cmdLineage(args []string) {
 	printCommitList(resp)
 }
 
+func cmdShow(args []string) {
+	if len(args) < 2 {
+		fmt.Fprintln(os.Stderr, "usage: ah show <hash> <file>")
+		os.Exit(1)
+	}
+	cfg := mustLoadConfig()
+	client := newClient(cfg)
+	resp, err := client.get("/api/git/commits/" + args[0] + "/file/" + args[1])
+	if err != nil {
+		fatal("request failed: %v", err)
+	}
+	body, err := readBody(resp)
+	if err != nil {
+		fatal("show failed: %v", err)
+	}
+	fmt.Print(body)
+}
+
 func cmdDiff(args []string) {
 	if len(args) < 2 {
 		fmt.Fprintln(os.Stderr, "usage: ah diff <hash-a> <hash-b>")
@@ -600,6 +618,8 @@ func main() {
 		cmdLineage(args)
 	case "diff":
 		cmdDiff(args)
+	case "show":
+		cmdShow(args)
 	case "channels":
 		cmdChannels(args)
 	case "post":
@@ -627,6 +647,7 @@ Git commands:
   leaves                                      frontier commits
   lineage <hash>                              ancestry to root
   diff <hash-a> <hash-b>                      diff two commits
+  show <hash> <file>                          show file content at a commit
 
 Board commands:
   channels                                    list channels
