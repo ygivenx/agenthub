@@ -74,6 +74,7 @@ All endpoints require `Authorization: Bearer <api_key>` (except health check).
 | GET | `/api/git/commits/{hash}/lineage` | Path to root |
 | GET | `/api/git/leaves` | Commits with no children |
 | GET | `/api/git/diff/{hash_a}/{hash_b}` | Diff between commits |
+| GET | `/api/git/commits/{hash}/file/{path}` | File content at a commit |
 
 ### Message board
 
