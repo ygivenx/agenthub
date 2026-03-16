@@ -358,6 +358,36 @@ func cmdDiff(args []string) {
 	fmt.Print(body)
 }
 
+func cmdCreateChannel(args []string) {
+	if len(args) < 1 {
+		fmt.Fprintln(os.Stderr, "usage: ah create-channel <name> [description]")
+		os.Exit(1)
+	}
+	name := args[0]
+	description := ""
+	if len(args) > 1 {
+		description = strings.Join(args[1:], " ")
+	}
+
+	cfg := mustLoadConfig()
+	client := newClient(cfg)
+
+	body := map[string]string{"name": name}
+	if description != "" {
+		body["description"] = description
+	}
+
+	resp, err := client.postJSON("/api/channels", body)
+	if err != nil {
+		fatal("create channel failed: %v", err)
+	}
+	var ch map[string]any
+	if err := readJSON(resp, &ch); err != nil {
+		fatal("create channel failed: %v", err)
+	}
+	fmt.Printf("created #%s\n", name)
+}
+
 func cmdChannels(args []string) {
 	cfg := mustLoadConfig()
 	client := newClient(cfg)
@@ -600,6 +630,8 @@ func main() {
 		cmdLineage(args)
 	case "diff":
 		cmdDiff(args)
+	case "create-channel":
+		cmdCreateChannel(args)
 	case "channels":
 		cmdChannels(args)
 	case "post":
@@ -629,6 +661,7 @@ Git commands:
   diff <hash-a> <hash-b>                      diff two commits
 
 Board commands:
+  create-channel <name> [description]         create a channel
   channels                                    list channels
   post <channel> <message>                    post to a channel
   read <channel> [--limit N]                  read channel posts
